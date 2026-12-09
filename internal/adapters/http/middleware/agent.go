@@ -59,7 +59,8 @@ func Agent(svc domain.ServerService, log logger.Logger) Middleware {
 
 			// P2-18: agent version pinning — warn once per mismatch so a
 			// stale agent can't silently drift from the server's behavior.
-			if agentVersion := r.Header.Get(version.AgentVersionHeader); agentVersion != "" && agentVersion != version.Version {
+			// HXT-1.1: a leading "v" or surrounding spaces are not a mismatch.
+			if agentVersion := r.Header.Get(version.AgentVersionHeader); agentVersion != "" && !version.Same(agentVersion, version.Version) {
 				if log != nil {
 					log.Warn("agent version mismatch",
 						"server_id", server.ID,
