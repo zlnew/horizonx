@@ -99,6 +99,33 @@ func TestAgentNoWarningOnMatchingVersion(t *testing.T) {
 	}
 }
 
+// HXT-1.1: a header that differs only by a leading "v" or by surrounding
+// spaces is the same version and must not warn.
+func TestAgentNoWarningOnEquivalentVersion(t *testing.T) {
+	for _, hdr := range []string{"v9.9.9", "V9.9.9", " 9.9.9 ", " v9.9.9 "} {
+		t.Run("HXT-1.1 "+hdr, func(t *testing.T) {
+			cl := &warnCaptureLogger{}
+			handler := Agent(&fakeServerService{}, logger.Logger(cl))(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusOK)
+			}))
+
+			orig := version.Version
+			version.Version = "9.9.9"
+			defer func() { version.Version = orig }()
+
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, agentRequestWithVersion(hdr))
+
+			if rec.Code != http.StatusOK {
+				t.Fatalf("expected 200, got %d", rec.Code)
+			}
+			if len(cl.warnings) != 0 {
+				t.Fatalf("expected no warnings for equivalent version %q, got %v", hdr, cl.warnings)
+			}
+		})
+	}
+}
+
 func TestAgentNoWarningWithoutHeader(t *testing.T) {
 	cl := &warnCaptureLogger{}
 	handler := Agent(&fakeServerService{}, logger.Logger(cl))(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
