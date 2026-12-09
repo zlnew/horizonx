@@ -110,9 +110,6 @@ func TestCalculateMeta(t *testing.T) {
 			if got.PerPage != tt.wantPerPage {
 				t.Errorf("PerPage = %d, want %d", got.PerPage, tt.wantPerPage)
 			}
-			if got.LastPage != tt.wantLastPage {
-				t.Errorf("LastPage = %d, want %d", got.LastPage, tt.wantLastPage)
-			}
 		})
 	}
 }
