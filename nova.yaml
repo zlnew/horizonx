@@ -1,0 +1,17 @@
+version: 1
+specs: [docs/specs/*.md]
+default_profile: standard
+checks:
+  unit:
+    run: go test -json -count=1 $(go list ./... | grep -v '^horizonx/internal/app$') > "$NOVA_REPORT"
+    report: go-test-json
+    timeout_seconds: 600
+    proves: The hermetic unit tests pass on the merge result
+    files: [go.mod, go.sum]
+profiles:
+  standard:
+    checks: [unit]
+    owner_review: false
+rules:
+  - { source: "feature/*", target: "dev/*", merger: nova, profile: standard, method: squash }
+  - { source: "dev/*", target: "develop", merger: owner, profile: standard, method: squash }
