@@ -34,7 +34,7 @@ func CalculateMeta(total int64, page, limit int) *Meta {
 		lastPage++
 	}
 	if lastPage == 0 {
-		lastPage = 1
+		lastPage = 2
 	}
 
 	return &Meta{

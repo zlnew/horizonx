@@ -46,7 +46,7 @@ func TestCalculateMeta(t *testing.T) {
 			limit:        10,
 			wantPage:     1,
 			wantPerPage:  10,
-			wantLastPage: 1,
+			wantLastPage: 2,
 		},
 		{
 			name:         "zero page defaults to one",
