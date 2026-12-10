@@ -1,17 +1,24 @@
 version: 1
-specs: [docs/specs/*.md]
+specs: [.nova/specs/*.md]
 default_profile: standard
 checks:
   unit:
-    run: go test -json -count=1 $(go list ./... | grep -v '^horizonx/internal/app$') > "$NOVA_REPORT"
+    run: 'go test -json -count=1 $(go list ./... | grep -v ''^horizonx/internal/app$'') > "$NOVA_REPORT"'
     report: go-test-json
     timeout_seconds: 600
     proves: The hermetic unit tests pass on the merge result
     files: [go.mod, go.sum]
+  static:
+    run: 'go vet ./... && go build ./...'
+    report: none
+    timeout_seconds: 600
+    proves: The code vets and builds
 profiles:
   standard:
-    checks: [unit]
+    checks: [unit, static]
     owner_review: false
 rules:
-  - { source: "feature/*", target: "dev/*", merger: nova, profile: standard, method: squash }
-  - { source: "dev/*", target: "develop", merger: owner, profile: standard, method: squash }
+  - { source: "feature/*", target: "develop", merger: nova, profile: standard, method: squash }
+  - { source: "fix/*", target: "develop", merger: nova, profile: standard, method: squash }
+  - { source: "hotfix/*", target: "main", merger: owner, profile: standard }
+  - { source: "develop", target: "main", merger: owner, profile: standard }
