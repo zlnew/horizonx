@@ -1,0 +1,26 @@
+services:
+  guestbook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${APP_IMAGE:-hxdemo-guestbook:latest}
+    container_name: ${APP_CONTAINER_NAME:-hxdemo-guestbook}
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      PORT: "8001"
+      APP_THEME: ${APP_THEME:-emerald}
+      APP_VERSION: ${APP_VERSION:-v1.0.0}
+      WELCOME_TEXT: ${WELCOME_TEXT:-Welcome to HorizonX Live Guestbook! Leave a message below.}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

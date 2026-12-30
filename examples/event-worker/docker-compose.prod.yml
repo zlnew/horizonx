@@ -1,0 +1,23 @@
+services:
+  event-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${APP_IMAGE:-hxdemo-event-worker:latest}
+    container_name: ${APP_CONTAINER_NAME:-hxdemo-event-worker}
+    restart: unless-stopped
+    ports:
+      - "8003:8003"
+    environment:
+      PORT: "8003"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
