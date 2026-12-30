@@ -1,0 +1,25 @@
+services:
+  status-page:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${APP_IMAGE:-hxdemo-status-page:latest}
+    container_name: ${APP_CONTAINER_NAME:-hxdemo-status-page}
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    environment:
+      PORT: "8002"
+      GUESTBOOK_URL: ${GUESTBOOK_URL:-http://hxdemo-guestbook:8001/health}
+      WORKER_URL: ${WORKER_URL:-http://hxdemo-event-worker:8003/health}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
